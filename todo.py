@@ -20,14 +20,15 @@ class Task:
         return task
 
 def save_tasks(tasks, path="tasks.json"):
+    dicts = [task.to_dict() for task in tasks]
     with open(path, "w") as f:
-        json.dump(tasks, f)
+        json.dump(dicts, f)
 
 
 def load_tasks(path="tasks.json"):
     try:
         with open(path) as f:
-            return json.load(f)
+            return [Task.from_dict(data) for data in json.load(f)]
     except FileNotFoundError:
         return []
     except json.JSONDecodeError:
@@ -55,8 +56,8 @@ def show_tasks(tasks):
         print("No tasks yet.")
         return
     for i, task in enumerate(tasks, start=1):
-        mark = "x" if task["done"] else " "
-        print(f"{i}. [{mark}] {task['title']}")
+        mark = "x" if task.done else " "
+        print(f"{i}. [{mark}] {task.title}")
 
 
 def get_task_index(tasks):
@@ -73,7 +74,7 @@ def main():
     while True:
         choice = input("(a)dd, (v)iew, (c)omplete, (d)elete, (e)dit, (q)uit: ").lower()
         if choice == "a":
-            tasks.append({"title": input("Task: "), "done": False})
+            tasks.append(Task(input("Title: ")))
         elif choice == "v":
             show_tasks(tasks)
         elif choice in ("c", "d", "e"):
@@ -81,11 +82,11 @@ def main():
             if index is None:
                 continue
             if choice == "c":
-                tasks[index]["done"] = True
+                tasks[index].complete()
             elif choice == "d":
                 tasks.pop(index)
             elif choice == "e":
-                tasks[index]["title"] = input("New title: ")
+                tasks[index].title = input("New title: ")
         elif choice == "q":
             save_tasks(tasks)
             break

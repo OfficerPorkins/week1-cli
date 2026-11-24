@@ -36,14 +36,21 @@ def test_whitespace_around_number():
 def test_save_then_load_round_trip(tmp_path):
     path = str(tmp_path / "tasks.json")
     tasks = [
-        {"title": "write tests", "done": False},
-        {"title": "push to github", "done": True},
+        Task("buy milk"),
+        Task("walk dog"),
     ]
+
+    tasks[1].complete()
 
     save_tasks(tasks, path)
 
-    assert load_tasks(path) == tasks
-    
+    loaded = load_tasks(path)
+
+    assert len(loaded) == 2
+    assert loaded[0].title == "buy milk"
+    assert loaded[0].done == False
+    assert loaded[1].title == "walk dog"
+    assert loaded[1].done == True
 
 def test_load_missing_file_returns_empty_list(tmp_path):
     path = str(tmp_path / "nope.json")
